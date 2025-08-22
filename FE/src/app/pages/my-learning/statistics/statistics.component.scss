@@ -1,0 +1,448 @@
+.container {
+    display: flex;
+    gap: 10px;
+    position: relative;
+    width: calc(100% - 25%); /* Để lại không gian cho sidebar (22% + margin) */
+    max-width: 1200px; /* Giới hạn tối đa */
+    margin: 0 20px;
+}
+
+.course-container {
+    max-width: 90%;
+    width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.lesson-container,
+.test-info,
+.certificate-wrapper {
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+/* Sidebar cố định bên phải */
+.sidebar {
+    position: fixed;
+    top: 11.2%;
+    right: 20px;
+    width: 22%;
+    background: linear-gradient(135deg, #182848, #4b6cb7);
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar button:hover {
+    background: linear-gradient(135deg, #2575fc, #6a11cb);
+    transform: translateY(-2px);
+}
+
+.sidebar>* {
+    margin-bottom: 15px;
+    color: #f0f0f0;
+}
+
+/* Course header */
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: gradientMove 5s ease-in-out infinite alternate;
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+.course-banner h1 {
+    font-size: 42px;
+    margin-bottom: 12px;
+    color: white;
+}
+
+.keyword-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 100%;
+    overflow-x: auto; /* Cho phép cuộn ngang nếu từ khóa quá nhiều */
+}
+
+.keyword-pill {
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
+    font-size: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Hình ảnh khoá học */
+.course-info {
+    text-align: center;
+}
+
+.course-info img {
+    width: 320px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease-in-out;
+}
+
+.course-info img:hover {
+    transform: scale(1.08);
+}
+
+/* Giá khóa học */
+.course-price {
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffd700;
+    background: linear-gradient(to right, #ffcc00, #ff8800);
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+/* Danh sách bài học */
+.lesson-container {
+    background: #fff;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.lesson-container h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.lesson-list {
+    width: 100%;
+}
+
+.lesson-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    border-bottom: 1px solid #ddd;
+    max-width: 100%; /* Không vượt quá container */
+    overflow: hidden;
+}
+.lesson-title {
+    flex: 2;
+    text-align: left;
+}
+.lesson-status {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-weight: bold;
+    gap: 10px; 
+    min-width: 150px; 
+}
+
+.completed-status {
+    white-space: nowrap;
+    width: 120px;
+    text-align: center;
+    margin-right: 10px;
+}
+
+.lesson-score {
+    white-space: nowrap;
+    width: 50px;
+    text-align: center;
+    font-weight: normal;
+}
+
+.completed {
+    color: #52c41a;
+}
+
+::ng-deep .ant-progress-text {
+    color: white !important;
+}
+
+.test-info {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 25px;
+}
+
+.test-info h3 {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 12px;
+}
+
+.test-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.test-score.success {
+    background: linear-gradient(135deg, #4CAF50, #66BB6A);
+    color: #fff;
+}
+
+.test-score.pending {
+    background: linear-gradient(135deg, #FF9800, #FFB74D);
+    color: #fff;
+}
+
+.test-score i {
+    font-size: 24px;
+    margin-right: 8px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.test-info {
+    animation: fadeIn 0.5s ease-in-out;
+}
+.certificate-wrapper {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 25px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.certificate-wrapper-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.certificate-wrapper-text {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.certificate-container {
+    position: relative;
+    width: 90%;
+    height: 600px;
+    background: white;
+    border: 20px solid #5c80be ;
+    padding: 20px; 
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    margin: 0 auto;
+    font-family: "Times New Roman", Times, serif;
+}
+.certificate-container::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    border: 1px solid #eed0a9; 
+    pointer-events: none;
+    z-index: 1;
+}
+
+.certificate-container canvas {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    opacity: 0.3;
+    z-index: 0;
+}
+
+.certificate-logo {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 20%;
+    height: 20%; 
+    background: radial-gradient(circle, #4a6ca8, #3a5f9e); 
+    border-radius: 50%; 
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+    border: 3px solid #daa520; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 4;
+}
+
+/* Tạo hiệu ứng răng cưa nhẹ cho con dấu */
+.certificate-logo::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px dashed #daa520; 
+    box-sizing: border-box;
+}
+
+.certificate-logo img {
+    width: 90%;
+    height: 40%;
+}
+
+.certificate-title1 {
+    font-size: 42px; 
+    color: #f5222d;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 10%;
+    text-align: left; 
+    width: 100%;
+    margin-left: 25%;
+}
+
+.certificate-title {
+    color: #000;
+    font-size: 22px; 
+    text-align: left;
+    text-transform: uppercase;
+    font-weight: normal;
+    width: 100%;
+    margin-left: 25%;
+    letter-spacing: 2px; /* Tạo khoảng cách giữa các chữ cái */
+}
+
+.certificate-recipient {
+    font-size: 30px;
+    color: #000;
+    margin: 50px 0;
+    width: 100%;
+    margin-left: 25%;
+    text-align: left;
+}
+
+.certificate-reason {
+    font-size: 20px;
+    color: black;
+    text-align: left; 
+    font-weight: normal;
+    width: 100%;
+    margin-left: 25%;
+}
+
+
+.certificate-footer {
+    display: flex;
+    height: 40%;
+    align-items: center;
+    width: 100%;  /* Giảm độ rộng để tránh tràn */
+    position: relative;
+    z-index: 2;
+    margin-left: 25%;
+}
+.certificate-stamp {
+    width: 200px; /* Giảm kích thước dấu mộc nếu quá lớn */
+    height: auto;
+    opacity: 0.8;
+    margin-left: -10px; /* Đẩy dấu mộc sát hơn */
+    margin-left: 30%;
+}
+
+.download-certificate-btn {
+    display: block;
+    width: 200px; /* Tăng độ rộng */
+    padding: 12px 20px; /* Tăng padding cho to hơn */
+    font-size: 16px; /* Cỡ chữ lớn hơn */
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    border: none;
+    border-radius: 8px; /* Bo góc nhẹ */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Tạo hiệu ứng nổi */
+    margin: 20px auto 0 auto; /* Căn giữa */
+    text-align: center;
+}
+
+.download-certificate-btn:hover {
+    background: linear-gradient(135deg, #2575fc, #6a11cb);
+    transform: translateY(-2px);
+}
+.certificate-sign {
+    font-weight: bold;
+    height: 200px;
+    margin: auto;
+    width: 30%;
+}
+.certificate-sign img {
+    width: 100%;
+    height: 100%;
+}
+.certificate-email {
+    position: absolute;
+    bottom: 20px;
+    left: 100px;
+    font-size: 10px;
+    color: #ccc;
+    font-family: 'Roboto', sans-serif;
+  }
+  

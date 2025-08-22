@@ -1,0 +1,150 @@
+<div class="search-container">
+  <nz-input-group nzSuffix>
+    <input type="text" nz-input placeholder="Tìm kiếm..." [(ngModel)]="searchOptions" />
+    <button style="margin: 16px;" nz-button nzType="primary" (click)="searchCourses()">Tìm kiếm</button>
+  </nz-input-group>
+</div>
+<nz-table #basicTable [nzData]="courses" [nzBordered]="true" [nzSize]="'middle'" [nzLoading]="loading"
+  [nzShowPagination]="false">
+  <thead>
+    <tr>
+      <th nzWidth="8%">Avatar</th>
+      <th nzWidth="15%">Tên khóa học</th>
+      <th nzWidth="10%">Giá</th>
+      <th nzWidth="10%">Độ khó</th>
+      <th nzWidth="10%">Từ khóa</th>
+      <th nzWidth="10%">Quản lý</th>
+      <th nzWidth="10%">Thao tác</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let course of courses">
+      <td>
+        <ng-container *ngIf="course.avatarUrl; else noAvatar">
+          <img [src]="course.avatarUrl" alt="Avatar" class="avatar" (click)="openAvatarModal(course)"
+            style="cursor: pointer;" />
+        </ng-container>
+        <ng-template #noAvatar>
+          <div class="avatar placeholder" (click)="openAvatarModal(course)" style="cursor: pointer;">
+            <i nz-icon nzType="user" nzTheme="outline"></i>
+          </div>
+        </ng-template>
+      </td>
+      <!-- Các cột thông tin -->
+      <td>{{ course.title }}</td>
+      <td>{{ course.price | currency:'VND':'symbol':'1.0-0':'vi-VN' }}</td>
+      <td>{{ course.difficulty }}</td>
+      <td>{{ course.keywords }}</td>
+      <td>
+        <button nz-button nzType="default" (click)="goToContent(course.courseId)">
+          <i nz-icon nzType="book" nzTheme="outline"></i> Nội dung
+        </button>
+      </td>
+      <td>
+        <button nz-button nzType="default" (click)="showModal(true, course)">
+          <i nz-icon nzType="edit" nzTheme="outline"></i> Sửa
+        </button>
+        <button nz-button nzType="primary" nzDanger nz-popconfirm nzPopconfirmTitle="Bạn có chắc chắn xóa?"
+          nzPopconfirmPlacement="bottom" (nzOnConfirm)="deleteCourse(course.courseId)">
+          <i nz-icon nzType="delete" nzTheme="outline"></i> Xóa
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</nz-table>
+
+<!-- Hộp chứa Nút Thêm và Phân trang nằm cùng 1 dòng -->
+<div class="action-row">
+  <!-- Nút Thêm khóa học bên trái -->
+  <div class="action-add">
+    <button nz-button nzType="primary" nzSize="large" (click)="showModal(false)">
+      <i nz-icon nzType="plus" nzTheme="outline"></i> Thêm khóa học
+    </button>
+  </div>
+
+  <!-- Pagination bên phải -->
+  <div class="action-pagination">
+    <nz-pagination [nzPageIndex]="currentPage" [nzPageSize]="pageSize" [nzTotal]="totalItems"
+      (nzPageIndexChange)="onPageIndexChange($event)" (nzPageSizeChange)="onPageSizeChange($event)">
+    </nz-pagination>
+  </div>
+</div>
+
+<nz-modal [(nzVisible)]="isAvatarModalVisible" nzTitle="Cập nhật Avatar Khóa Học" (nzOnCancel)="closeAvatarModal()"
+  (nzOnOk)="handleAvatarUpload()">
+  <ng-container *nzModalContent>
+    <div nz-row nzJustify="center">
+      <div nz-col nzSpan="24">
+        <div class="upload-container" (drop)="onFileDrop($event)" (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)" (click)="triggerFileInput()">
+          <p *ngIf="!avatarPreviewUrl">Kéo thả ảnh vào đây hoặc click để chọn</p>
+          <img *ngIf="avatarPreviewUrl" [src]="avatarPreviewUrl" alt="Preview Avatar" class="avatar-preview" />
+          <input type="file" class="file-input" (change)="onAvatarFileSelected($event)" accept="image/*" #fileInput />
+        </div>
+      </div>
+    </div>
+    <div *ngIf="avatarUploadProgress > 0">
+      <nz-progress [nzPercent]="avatarUploadProgress" [nzStrokeWidth]="12" [nzStrokeColor]="'#1890ff'"
+        [nzShowInfo]="false">
+      </nz-progress>
+    </div>
+  </ng-container>
+</nz-modal>
+<nz-modal [(nzVisible)]="isVisible" [nzTitle]="isEditMode ? 'Sửa khóa học' : 'Thêm khóa học'" (nzOnOk)="handleOk()"
+  (nzOnCancel)="handleCancel()" [nzWidth]="'90%'">
+  <!-- Sử dụng nzLayout="horizontal" để tạo layout 2 cột -->
+  <form nz-form nzLayout="horizontal" *nzModalContent>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2" nzFor="title" nzRequired>
+        Tên khóa học
+      </nz-form-label>
+      <nz-form-control [nzSpan]="24">
+        <input nz-input id="title" [(ngModel)]="courseData.title" name="title" required />
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2" nzFor="description">
+        Mô tả
+      </nz-form-label>
+      <nz-form-control [nzSpan]="24">
+        <!-- Tăng số dòng tối thiểu và tối đa để trường mô tả rộng hơn -->
+        <textarea nz-input id="description" [(ngModel)]="courseData.description" name="description"
+          nzAutosize="{ minRows: 7, maxRows: 30 }">
+        </textarea>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2" nzFor="price">
+        Giá
+      </nz-form-label>
+      <nz-form-control [nzSpan]="24">
+        <input nz-input id="price" type="number" [(ngModel)]="courseData.price" name="price" />
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2" nzFor="difficulty">
+        Độ khó
+      </nz-form-label>
+      <nz-form-control [nzSpan]="24">
+        <nz-select id="difficulty" [(ngModel)]="courseData.difficulty" name="difficulty" nzPlaceHolder="Chọn độ khó">
+          <nz-option *ngFor="let level of difficultyLevels" [nzValue]="level.value" [nzLabel]="level.label"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2" nzFor="keywords">
+        Từ khóa
+      </nz-form-label>
+      <nz-form-control [nzSpan]="24">
+        <nz-select id="keywords" [(ngModel)]="keywordString" name="keywords" nzMode="tags"
+          nzPlaceHolder="Nhập hoặc chọn từ khóa" (nzOnSearch)="onSearchKeyword($event)"
+          (ngModelChange)="updateKeywordString()">
+          <nz-option *ngFor="let keyword of suggestedKeywords" [nzValue]="keyword" [nzLabel]="keyword"></nz-option>
+        </nz-select> </nz-form-control>
+    </nz-form-item>
+  </form>
+</nz-modal>

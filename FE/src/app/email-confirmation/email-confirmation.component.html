@@ -1,0 +1,5 @@
+<div class="confirmation-container">
+  <h2>Xác nhận Email</h2>
+  <p>{{ message }}</p>
+</div>
+<nz-alert *ngIf="message" [nzType]="'error'" [nzMessage]="message" nzShowIcon></nz-alert>

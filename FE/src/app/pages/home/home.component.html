@@ -1,0 +1,97 @@
+<section class="hero">
+  <div class="hero-left">
+    <h1>Học miễn phí - Kiến thức trong tầm tay!</h1>
+    <p class="intro">Khám phá thế giới tri thức với những khóa học mở, nơi bạn có thể chinh phục ước mơ và phát triển
+      bản thân mỗi ngày.</p>
+    <ul class="benefits">
+      <li>Khám phá con đường học tập phù hợp với bạn</li>
+      <li>Hành trình tri thức không giới hạn</li>
+      <li>Phát triển bản thân với tốc độ của riêng bạn</li>
+      <li>Truyền cảm hứng cho những mục tiêu lớn lao</li>
+    </ul>
+    <button class="cta-btn" (click)="goToLearning()">Bắt đầu ngay</button>
+  </div>
+  <div class="hero-right">
+    <div class="image-box">
+      <img src="../../../assets/images/hinhanh2.jpg" alt="Hình ảnh" />
+    </div>
+  </div>
+</section>
+
+<section class="why-choose-us" #whyChooseUs>
+  <h2 [ngClass]="{'visible': isTitleVisible}">Tại sao học cùng chúng tôi?</h2>
+  <div class="benefits-grid">
+    <div class="benefit-card" [ngClass]="{'visible': isVisible[0]}">
+      <span class="icon">📚</span>
+      <h3>Hoàn toàn miễn phí</h3>
+      <p>Không mất phí, chỉ cần đăng ký để bắt đầu hành trình học tập của bạn ngay hôm nay.</p>
+      <p class="sub-text">Tiết kiệm chi phí và học tập không giới hạn!</p>
+    </div>
+    <div class="benefit-card" [ngClass]="{'visible': isVisible[1]}">
+      <span class="icon">⏰</span>
+      <h3>Tự do học tập</h3>
+      <p>Truy cập bất kỳ lúc nào, tự quản lý thời gian theo lịch trình của bạn.</p>
+      <p class="sub-text">Học mọi lúc, mọi nơi theo ý muốn!</p>
+    </div>
+    <div class="benefit-card" [ngClass]="{'visible': isVisible[2]}">
+      <span class="icon">🏆</span>
+      <h3>Nội dung chất lượng</h3>
+      <p>Được biên soạn kỹ lưỡng để đảm bảo bạn tự học hiệu quả và đạt kết quả tốt nhất.</p>
+      <p class="sub-text">Đội ngũ chuyên gia hỗ trợ nội dung hàng đầu!</p>
+    </div>
+    <div class="benefit-card" [ngClass]="{'visible': isVisible[3]}">
+      <span class="icon">🌟</span>
+      <h3>Đa dạng chủ đề</h3>
+      <p>Phù hợp với nhiều nhu cầu khác nhau, từ cơ bản đến nâng cao.</p>
+      <p class="sub-text">Khám phá hàng trăm khóa học phù hợp với bạn!</p>
+    </div>
+  </div>
+</section>
+<!-- Phần 3: Featured Courses -->
+<section class="featured-courses">
+  <h2 class="section-title">Các khóa học nổi bật</h2>
+  <nz-row [nzGutter]="[24,]" class="courses-row">
+    <nz-col *ngFor="let course of courses" [nzSpan]="6" [nzXs]="24" [nzSm]="12" [nzMd]="8" [nzLg]="6">
+      <nz-card class="course-card" [nzHoverable]="true" [nzCover]="coverTemplate" (click)="goToCourseDetail(course.courseId)">
+        <ng-template #coverTemplate>
+          <img [src]="course.avatarUrl || 'https://via.placeholder.com/150'" alt="{{ course.title }}" class="course-image" />
+        </ng-template>
+        <nz-card-meta [nzTitle]="course.title"></nz-card-meta>
+        <div class="course-details">
+          <p class="course-price">
+            {{ course.price === null || course.price === 0 ? 'Miễn Phí' : (course.price | currency:'VND':'symbol':'1.0-0':'vi-VN') }}
+          </p>
+          <p class="course-difficulty">
+            <strong>Độ khó:</strong> {{ course.difficulty || 'Không xác định' }}
+          </p>
+        </div>
+      </nz-card>
+    </nz-col>
+  </nz-row>
+</section>
+
+<!-- Section 4: Thống Kê Hành Trình Tri Thức -->
+<section class="knowledge-stats" #statsSection>
+  <div class="stats-container">
+    <div class="stats-left">
+      <h2 class="section-title">Thống Kê Hành Trình Tri Thức</h2>
+      <p class="section-subtitle">
+        Nền tảng học miễn phí của chúng tôi đã giúp hàng nghìn người chinh phục tri thức, với hơn 500 khóa học đa dạng, 150,000 lượt học, 50,000 chứng chỉ hoàn thành.
+      </p>
+    </div>
+    <div class="stats-right">
+      <div class="stat">
+        <span class="stat-number" data-target="150000">0</span>
+        <p class="stat-label">Lượt học</p>
+      </div>
+      <div class="stat">
+        <span class="stat-number" data-target="50000">0</span>
+        <p class="stat-label">Chứng chỉ hoàn thành</p>
+      </div>
+      <div class="stat">
+        <span class="stat-number" data-target="50">0</span>
+        <p class="stat-label">Khoá học</p>
+      </div>
+    </div>
+  </div>
+</section>

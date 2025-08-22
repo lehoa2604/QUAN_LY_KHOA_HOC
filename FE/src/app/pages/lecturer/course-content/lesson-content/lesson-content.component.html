@@ -1,0 +1,116 @@
+<nz-table #basicTable [nzData]="paginatedContents" [nzBordered]="true" [nzSize]="'middle'" [nzShowPagination]="false">
+  <thead>
+    <tr>
+      <th nzWidth="74%">Nội dung</th>
+      <th nzWidth="15%">File đính kèm</th>
+      <th nzWidth="8%">Định dạng</th>
+      <th nzWidth="3%">Thao tác</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let content of paginatedContents">
+      <td style="white-space: pre-line;">{{ content.content }}</td>
+      <td>
+        <ng-container *ngIf="content.mediaUrl as url">
+          <ng-container *ngIf="isImageUrl(url); else videoTemplate">
+            <!-- Ảnh: Hiển thị thumbnail nhỏ -->
+            <a [href]="url" target="_blank">
+              <img [src]="url" width="150" height="150" style="object-fit: cover; border-radius: 4px;" />
+            </a>
+          </ng-container>
+
+          <ng-template #videoTemplate>
+            <ng-container *ngIf="isVideo(url)">
+              <app-video-player [src]="url" [width]="'250'" [height]="'250'" [controls]="true">
+              </app-video-player>
+            </ng-container>
+          </ng-template>
+        </ng-container>
+      </td>
+      <td>{{ getMediaTypeLabel(content.mediaType) }}</td>
+      <td>
+        <div class="action-buttons">
+          <button style="margin-right: 8px;" nz-button nzType="default" (click)="showModal(true, content)">Sửa</button>
+          <button nz-button nzType="primary" nzDanger nz-popconfirm nzPopconfirmTitle="Bạn có chắc chắn xóa?"
+            (nzOnConfirm)="deleteContent(content)">
+            <i nz-icon nzType="delete" nzTheme="outline"></i> Xóa
+          </button>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</nz-table>
+
+<!-- Hàng thao tác: Nút Thêm và Phân trang -->
+<div class="action-row">
+  <div class="action-add">
+    <button nz-button nzType="primary" (click)="showModal(false)">
+      <i nz-icon nzType="plus" nzTheme="outline"></i> Thêm nội dung
+    </button>
+  </div>
+  <div class="action-pagination">
+    <nz-pagination [(nzPageIndex)]="currentPage" [nzPageSize]="pageSize" [nzTotal]="lessonContents.length"
+      (nzPageIndexChange)="onPageChange($event)"></nz-pagination>
+  </div>
+</div>
+
+<!-- Modal Thêm/Sửa nội dung bài học -->
+<nz-modal [(nzVisible)]="isVisible" [nzTitle]="isEditMode ? 'Sửa nội dung bài học' : 'Thêm nội dung bài học'"
+  (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" nzWidth='90%'>
+  <ng-container *nzModalContent>
+    <!-- Nội dung bài học -->
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2">Nội dung</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <textarea nz-input [(ngModel)]="lessonContentData.content" nzAutosize="{ minRows: 7, maxRows: 30 }"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- Lựa chọn định dạng -->
+    <nz-form-item>
+      <nz-form-label [nzSpan]="2">Định dạng</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <nz-button-group>
+          <button nz-button [nzType]="mediaOption === 'text' ? 'primary' : 'default'"
+            (click)="selectMediaOption('text')">
+            Chỉ văn bản
+          </button>
+          <button nz-button [nzType]="mediaOption === 'file' ? 'primary' : 'default'"
+            (click)="selectMediaOption('file')">
+            Ảnh/Video
+          </button>
+        </nz-button-group>
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- Phần tải file chỉ hiển thị khi chọn "Ảnh/Video" -->
+    <nz-form-item *ngIf="mediaOption === 'file'">
+      <nz-form-label [nzSpan]="2">Tải file</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <div class="upload-container" (drop)="onFileDrop($event)" (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)" (click)="triggerFileInput()">
+          <p *ngIf="!mediaPreviewUrl">
+            Kéo thả ảnh hoặc video vào đây hoặc click để chọn
+          </p>
+          <ng-container *ngIf="mediaPreviewUrl">
+            <img *ngIf="isImage()" [src]="mediaPreviewUrl" alt="Preview Media" class="media-preview" />
+            <video *ngIf="!isImage()" [src]="mediaPreviewUrl" controls class="media-preview">
+              Trình duyệt của bạn không hỗ trợ video.
+            </video>
+          </ng-container>
+          <input type="file" accept="image/*,video/*" (change)="onFileChange($event)" #fileInput
+            style="display: none;" />
+
+        </div>
+        <div *ngIf="uploadProgress > 0">
+          <nz-progress [nzPercent]="uploadProgress" [nzStrokeWidth]="12" [nzStrokeColor]="'#1890ff'"
+            [nzShowInfo]="false">
+          </nz-progress>
+        </div>
+        <nz-spin *ngIf="isUploading" nzTip="Đang tải lên...">
+          <div class="overlay"></div>
+        </nz-spin>
+      </nz-form-control>
+    </nz-form-item>
+  </ng-container>
+</nz-modal>

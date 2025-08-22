@@ -1,0 +1,138 @@
+<div class="navbar">
+  <div class="navbar-left">
+    <div class="logo">
+      <a routerLink="/home">
+        <img src="../../../../assets/images/logo.png" alt="Logo">
+      </a>
+    </div>
+    <div class="menu">
+      <a routerLink="/home">
+        <i nz-icon nzType="home"></i> Trang chủ
+      </a>
+      <nz-divider nzType="vertical"></nz-divider>
+    
+      <a routerLink="/learning">
+        <i nz-icon nzType="read"></i> Học tập
+      </a>
+      <nz-divider nzType="vertical"></nz-divider>
+    
+      <a *ngIf="hasRole('User')" routerLink="/my-learning">
+        <i nz-icon nzType="book"></i> Đang học
+      </a>
+      <nz-divider *ngIf="hasRole('User')" nzType="vertical"></nz-divider>
+    
+      <a *ngIf="hasRole('Admin')" routerLink="/admin">
+        <i nz-icon nzType="setting"></i> Quản lý
+      </a>
+      <nz-divider *ngIf="hasRole('Admin')" nzType="vertical"></nz-divider>
+    
+      <a *ngIf="hasRole('Lecturer')" routerLink="/lecturer">
+        <i nz-icon nzType="team"></i> Giảng viên
+      </a>
+    </div>
+    
+  </div>
+
+  <div class="navbar-right">
+    <ng-container *ngIf="isLoggedIn; else guestLinks">
+      <span>Xin chào, {{ userName }}</span>
+      <a nz-dropdown [nzDropdownMenu]="menu" class="user-dropdown">
+        <ng-container *ngIf="user?.avatarUrl; else defaultAvatar">
+          <img [src]="user.avatarUrl" alt="User Avatar" class="avatar" style="width: 32px; height: 32px; border-radius: 50%; cursor: pointer;" />
+        </ng-container>
+        <ng-template #defaultAvatar>
+          <nz-avatar nzIcon="user" nzSize="default"  class="avatar"></nz-avatar>
+        </ng-template>
+      </a>
+      <nz-dropdown-menu #menu="nzDropdownMenu" nzPlacement="bottomRight">
+        <ul nz-menu class="user-menu">
+          <li nz-menu-item>
+            <a [routerLink]="['/profile']">Quản lý tài khoản</a>
+          </li>
+          <li nz-menu-divider></li>
+          <li nz-menu-item class="logout-btn" (click)="logout()">Đăng xuất</li>
+        </ul>
+      </nz-dropdown-menu>
+    </ng-container>
+
+    <ng-template #guestLinks>
+      <button nz-button nzType="default" (click)="openAuthPopup(false)">Đăng nhập</button>
+      <button nz-button nzType="primary" (click)="openAuthPopup(true)">Đăng ký</button>
+    </ng-template>
+  </div>
+
+  <!-- Popup Đăng nhập/Đăng ký -->
+  <nz-modal [(nzVisible)]="isAuthPopupVisible" [nzTitle]="isRegisterMode ? 'Đăng ký tài khoản' : 'Đăng nhập tài khoản'"
+    (nzOnCancel)="closeAuthPopup()" nzWidth="30%">
+    <div *nzModalContent>
+      <form nz-form [formGroup]="authForm" (ngSubmit)="handleSubmit()">
+        <!-- Trường Username (Chỉ hiển thị khi Đăng ký) -->
+        <nz-form-item *ngIf="isRegisterMode">
+          <nz-form-control [nzErrorTip]="'Vui lòng nhập tên tài khoản'">
+            <input nz-input formControlName="username" id="username" placeholder=" Tên tài khoản" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Trường Email -->
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="'Vui lòng nhập email hợp lệ'">
+            <input nz-input formControlName="email" id="email" placeholder="Email" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Trường Password với toggle hiển thị mật khẩu -->
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="'Vui lòng nhập mật khẩu'">
+            <div class="password-wrapper">
+              <input nz-input [type]="passwordVisible ? 'text' : 'password'" formControlName="password" id="password"
+                placeholder="Mật khẩu" />
+              <i nz-icon [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+                (click)="togglePasswordVisibility('password')"
+                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+              </i>
+            </div>
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Trường Xác nhận mật khẩu (chỉ hiển thị khi đăng ký) với toggle hiển thị -->
+        <nz-form-item *ngIf="isRegisterMode">
+          <nz-form-control [nzErrorTip]="confirmPasswordErrorTpl">
+            <div class="password-wrapper">
+              <input nz-input [type]="confirmPasswordVisible ? 'text' : 'password'" formControlName="confirmPassword"
+                id="confirmPassword" placeholder="Xác nhận mật khẩu" />
+              <i nz-icon [nzType]="confirmPasswordVisible ? 'eye-invisible' : 'eye'"
+                (click)="togglePasswordVisibility('confirmPassword')"
+                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+              </i>
+            </div>
+          </nz-form-control>
+        </nz-form-item>
+
+        <ng-template #confirmPasswordErrorTpl>
+          <ng-container *ngIf="authForm.controls['confirmPassword'].hasError('required')">
+            Vui lòng nhập xác nhận mật khẩu
+          </ng-container>
+          <ng-container *ngIf="authForm.controls['confirmPassword'].hasError('mismatch')">
+            Mật khẩu và xác nhận mật khẩu không khớp
+          </ng-container>
+        </ng-template>
+
+        <button nz-button nzType="primary" nzBlock [disabled]="authForm.invalid">
+          {{ isRegisterMode ? 'Đăng ký' : 'Đăng nhập' }}
+        </button>
+      </form>
+      <div style="text-align: center; margin-top: 10px;">
+        <span *ngIf="!isRegisterMode">Chưa có tài khoản? </span>
+        <a *ngIf="!isRegisterMode" (click)="switchToRegister()" style="color: #1890ff; cursor: pointer;">Đăng ký
+          ngay</a>
+      </div>
+      <div style="text-align: center; margin-top: 10px;">
+        <span *ngIf="isRegisterMode">Đã có tài khoản? </span>
+        <a *ngIf="isRegisterMode" (click)="switchToLogin()" style="color: #1890ff; cursor: pointer;">Đăng nhập</a>
+      </div>
+
+    </div>
+    <div *nzModalFooter>
+    </div>
+  </nz-modal>
+</div>
